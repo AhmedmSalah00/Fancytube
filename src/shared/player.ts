@@ -19,6 +19,7 @@ export interface PlayerTrack {
 export interface PlayerState {
   currentTrack: PlayerTrack | null
   queue: PlayerTrack[]
+  currentIndex: number
   isPlaying: boolean
   isPaused: boolean
   isStopped: boolean

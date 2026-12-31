@@ -85,6 +85,17 @@ export interface FancytubePlayerApi {
   onStateChange: (callback: (state: PlayerState) => void) => () => void
 }
 
+export interface PlayerStateResponse {
+  status: string
+  currentTrack: PlayerTrack | null
+  isPlaying: boolean
+  isPaused: boolean
+  currentTime: number
+  duration: number
+  volume: number
+  playbackRate: number
+}
+
 export interface FancytubeApi {
   getBootstrap: () => Promise<BootstrapData>
   getAppInfo: () => Promise<AppInfo>
