@@ -19,6 +19,7 @@ import type {
   UpdateCheckResult
 } from './types'
 import type { DownloadCompleteEvent, DownloadErrorEvent } from './download'
+import type { VaultFile, VaultSetupRequest, VaultUnlockRequest, VaultChangePinRequest, VaultRecoveryRequest } from './vault'
 
 export interface FancytubeWindowApi {
   minimize: () => Promise<void>
@@ -57,6 +58,19 @@ export interface FancytubeDownloadApi {
   clearHistory: () => Promise<void>
 }
 
+export interface FancytubeVaultApi {
+  getStatus: () => Promise<{ status: string; initialized: boolean; files: VaultFile[]; error?: string }>
+  setup: (request: VaultSetupRequest) => Promise<{ success: boolean; error?: string }>
+  unlock: (request: VaultUnlockRequest) => Promise<{ success: boolean; error?: string }>
+  lock: () => Promise<void>
+  changePin: (request: VaultChangePinRequest) => Promise<{ success: boolean; error?: string }>
+  recover: (request: VaultRecoveryRequest) => Promise<{ success: boolean; error?: string }>
+  chooseFiles: () => Promise<string[]>
+  exportFile: (fileId: string) => Promise<string | null>
+  removeFile: (fileId: string, deleteFile: boolean) => Promise<boolean>
+  onDeleteFile: (callback: (fileId: string) => void) => () => void
+}
+
 export interface FancytubeApi {
   getBootstrap: () => Promise<BootstrapData>
   getAppInfo: () => Promise<AppInfo>
@@ -70,4 +84,5 @@ export interface FancytubeApi {
   browser: FancytubeBrowserApi
   window: FancytubeWindowApi
   download: FancytubeDownloadApi
+  vault: FancytubeVaultApi
 }

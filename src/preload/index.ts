@@ -84,6 +84,18 @@ const api: FancytubeApi = {
       subscribe(IPC.downloadCompleted, callback),
     onError: (callback: (event: DownloadErrorEvent) => void) =>
       subscribe(IPC.downloadError, callback)
+  },
+  vault: {
+    getStatus: () => ipcRenderer.invoke(IPC.vaultStatus),
+    setup: (request) => ipcRenderer.invoke(IPC.vaultSetup, request),
+    unlock: (request) => ipcRenderer.invoke(IPC.vaultUnlock, request),
+    lock: () => ipcRenderer.invoke(IPC.vaultLock),
+    changePin: (request) => ipcRenderer.invoke(IPC.vaultChangePin, request),
+    recover: (request) => ipcRenderer.invoke(IPC.vaultRecover, request),
+    chooseFiles: () => ipcRenderer.invoke(IPC.vaultChooseFiles),
+    exportFile: (fileId) => ipcRenderer.invoke(IPC.vaultExportFile, fileId),
+    removeFile: (fileId, deleteFile) => ipcRenderer.invoke(IPC.vaultRemoveFile, fileId, deleteFile),
+    onDeleteFile: (callback) => subscribe(IPC.vaultFileDeleted, callback)
   }
 }
 
