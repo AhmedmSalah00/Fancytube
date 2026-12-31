@@ -13,6 +13,8 @@ files:
 extraResources:
   - from: resources/icons
     to: icons
+  - from: resources/tools
+    to: tools
 
 asar: true
 
