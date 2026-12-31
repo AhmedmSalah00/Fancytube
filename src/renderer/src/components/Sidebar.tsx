@@ -20,7 +20,8 @@ const PRIMARY_ITEMS: NavItem[] = [
   { route: 'play', labelKey: 'nav.play', icon: playerIcon },
   { route: 'downloads', labelKey: 'nav.downloads', icon: downloadsIcon },
   { route: 'plugins', labelKey: 'nav.plugins', icon: pluginsIcon },
-  { route: 'settings', labelKey: 'nav.settings', icon: settingsIcon }
+  { route: 'settings', labelKey: 'nav.settings', icon: settingsIcon },
+  { route: 'player', labelKey: 'nav.player', icon: playerIcon }
 ]
 
 export function Sidebar(): JSX.Element {

@@ -14,8 +14,9 @@ import { WebBrowserPane } from './WebBrowserPane'
 const TABS: ReadonlyArray<{ id: HomeTab; labelKey: string }> = [
   { id: 'search', labelKey: 'tabs.search' },
   { id: 'youtube', labelKey: 'tabs.youtube' },
-  { id: 'music', labelKey: 'tabs.music' }
-]
+  { id: 'music', labelKey: 'tabs.music' },
+  { id: 'player', labelKey: 'tabs.player' }
+]]
 
 const SITE_LABEL_KEYS: Record<EmbeddedKey, string> = {
   youtube: 'browser.site.youtube',
@@ -76,9 +77,13 @@ export function HomeView(): JSX.Element {
   }, [notify, setEmbeddedState, setPendingDownload, t])
 
   const selectTab = (nextTab: HomeTab): void => {
+    // If switching to Player, ensure download engine is ready
+    if (nextTab === 'player' && !window.fancytube.download) {
+      // Download engine not ready yet; defer
+      setToast({ id: Date.now(), message: t('player.engineLoading') })
+      return
+    }
     if (nextTab === 'search' && tab === 'search') {
-      // Re-clicking the active Search tab leaves the built-in browser and
-      // returns to native search results.
       leaveBrowser()
     } else if (nextTab !== tab) {
       setHomeTab(nextTab)
