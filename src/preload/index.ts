@@ -96,6 +96,18 @@ const api: FancytubeApi = {
     exportFile: (fileId) => ipcRenderer.invoke(IPC.vaultExportFile, fileId),
     removeFile: (fileId, deleteFile) => ipcRenderer.invoke(IPC.vaultRemoveFile, fileId, deleteFile),
     onDeleteFile: (callback) => subscribe(IPC.vaultFileDeleted, callback)
+  },
+  player: {
+    load: (trackId) => ipcRenderer.invoke(IPC.playerLoad, trackId),
+    play: (trackId) => ipcRenderer.invoke(IPC.playerPlay, trackId),
+    pause: () => ipcRenderer.invoke(IPC.playerPause),
+    stop: () => ipcRenderer.invoke(IPC.playerStop),
+    seek: (time) => ipcRenderer.invoke(IPC.playerSeek, time),
+    setVolume: (volume) => ipcRenderer.invoke(IPC.playerSetVolume, volume),
+    setPlaybackRate: (rate) => ipcRenderer.invoke(IPC.playerSetRate, rate),
+    loadLibrary: () => ipcRenderer.invoke(IPC.playerLoadLibrary),
+    getState: () => ipcRenderer.invoke(IPC.playerState),
+    onStateChange: (callback) => subscribe(IPC.playerState, callback)
   }
 }
 

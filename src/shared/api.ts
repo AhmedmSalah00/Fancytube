@@ -20,6 +20,7 @@ import type {
 } from './types'
 import type { DownloadCompleteEvent, DownloadErrorEvent } from './download'
 import type { VaultFile, VaultSetupRequest, VaultUnlockRequest, VaultChangePinRequest, VaultRecoveryRequest } from './vault'
+import type { PlayerState, PlayerTrack } from './player'
 
 export interface FancytubeWindowApi {
   minimize: () => Promise<void>
@@ -71,6 +72,19 @@ export interface FancytubeVaultApi {
   onDeleteFile: (callback: (fileId: string) => void) => () => void
 }
 
+export interface FancytubePlayerApi {
+  load: (trackId: string) => Promise<boolean>
+  play: (trackId?: string) => Promise<void>
+  pause: () => Promise<void>
+  stop: () => Promise<void>
+  seek: (time: number) => Promise<void>
+  setVolume: (volume: number) => Promise<void>
+  setPlaybackRate: (rate: number) => Promise<void>
+  loadLibrary: () => Promise<PlayerTrack[]>
+  getState: () => Promise<PlayerState>
+  onStateChange: (callback: (state: PlayerState) => void) => () => void
+}
+
 export interface FancytubeApi {
   getBootstrap: () => Promise<BootstrapData>
   getAppInfo: () => Promise<AppInfo>
@@ -85,4 +99,5 @@ export interface FancytubeApi {
   window: FancytubeWindowApi
   download: FancytubeDownloadApi
   vault: FancytubeVaultApi
+  player: FancytubePlayerApi
 }

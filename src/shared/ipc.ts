@@ -49,7 +49,18 @@ export const IPC = {
   vaultChooseFiles: 'vault:choose-files',
   vaultExportFile: 'vault:export-file',
   vaultRemoveFile: 'vault:remove-file',
-  vaultFileDeleted: 'vault:file-deleted'
+  vaultFileDeleted: 'vault:file-deleted',
+
+  // Player
+  playerLoad: 'player:load',
+  playerPlay: 'player:play',
+  playerPause: 'player:pause',
+  playerStop: 'player:stop',
+  playerSeek: 'player:seek',
+  playerSetVolume: 'player:volume',
+  playerSetRate: 'player:rate',
+  playerLoadLibrary: 'player:library',
+  playerState: 'player:state'
 } as const
 
 export const REPOSITORY_URL = 'https://github.com/AhmedmSalah00/Fancytube'
