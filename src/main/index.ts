@@ -17,9 +17,11 @@ import {
 } from '@shared/browse'
 import { IPC, REPOSITORY_URL } from '@shared/ipc'
 import type { AppInfo, BootstrapData, UpdateCheckResult } from '@shared/types'
+import type { DownloadMetadata, DownloadSelection, QueueConfig } from '@shared/download'
 import { EmbeddedBrowser } from './embedded-browser'
 import { SearchService } from './search-service'
 import { AppStateStore } from './state-store'
+import { DownloadEngine } from './download-engine'
 import { checkForUpdates } from './updater'
 
 app.setName('Fancytube')
@@ -247,6 +249,56 @@ function registerIpcHandlers(): void {
   // is one of its own WebContentsViews and re-validates the payload.
   ipcMain.on(IPC.embeddedDownloadClick, (event, payload: unknown) => {
     embeddedBrowser?.handleDownloadClick(event.sender.id, payload)
+  })
+
+  // Download engine IPC
+  const downloadEngine = new DownloadEngine({
+    userDataPath: app.getPath('userData'),
+    onProgress: (event) => mainWindow?.webContents.send(IPC.downloadProgress, event),
+    onComplete: (event) => mainWindow?.webContents.send(IPC.downloadCompleted, event),
+    onError: (event) => mainWindow?.webContents.send(IPC.downloadError, event)
+  })
+
+  ipcMain.handle(IPC.downloadStart, async (_event, metadataOrConfig: unknown, selection: unknown) => {
+    if (metadataOrConfig === 'config') return downloadEngine.getQueueConfig()
+    if (typeof metadataOrConfig === 'string' && metadataOrConfig === 'updateConfig') {
+      return downloadEngine.updateQueueConfig(selection as Partial<QueueConfig>)
+    }
+    if (typeof metadataOrConfig === 'object' && typeof selection === 'object') {
+      return downloadEngine.start(metadataOrConfig as DownloadMetadata, selection as DownloadSelection)
+    }
+    return null
+  })
+
+  ipcMain.handle(IPC.downloadPause, (_event, jobId: unknown) => {
+    if (typeof jobId === 'string') void downloadEngine.pause(jobId)
+  })
+
+  ipcMain.handle(IPC.downloadResume, (_event, jobId: unknown) => {
+    if (typeof jobId === 'string') void downloadEngine.resume(jobId)
+  })
+
+  ipcMain.handle(IPC.downloadCancel, (_event, jobId: unknown) => {
+    if (typeof jobId === 'string') void downloadEngine.cancel(jobId)
+  })
+
+  ipcMain.handle(IPC.downloadRetry, (_event, jobId: unknown) => {
+    if (typeof jobId === 'string') void downloadEngine.retry(jobId)
+  })
+
+  ipcMain.handle(IPC.downloadRemove, (_event, jobId: unknown, deleteFile: unknown) => {
+    if (typeof jobId === 'string' && typeof deleteFile === 'boolean') {
+      void downloadEngine.remove(jobId, deleteFile)
+    }
+  })
+
+  ipcMain.handle(IPC.downloadHistory, () => {
+    // TODO: Load from SQLite database
+    return { inProgress: [], completed: [] }
+  })
+
+  ipcMain.handle(IPC.downloadClearHistory, () => {
+    // TODO: Clear database
   })
 }
 

@@ -5,8 +5,8 @@ export const THEME_OPTIONS = ['system', 'dark', 'light'] as const
 export type ThemePreference = (typeof THEME_OPTIONS)[number]
 
 export const SPEED_LIMIT_OPTIONS = [0, 1, 2, 5, 10, 20, 50, 100] as const
-/** 0 means "Unlimited"; any other value is a cap in MB/s. */
 export type SpeedLimit = (typeof SPEED_LIMIT_OPTIONS)[number]
+/** 0 means "Unlimited"; any other value is a cap in MB/s. */
 
 export interface AppSettings {
   language: Language
@@ -43,10 +43,18 @@ export interface UpdateCheckResult {
   checkedAt: number
 }
 
+export type { DownloadProgressEvent } from './download'
+
 export type Route = 'home' | 'play' | 'downloads' | 'plugins' | 'settings'
 export type HomeTab = 'search' | 'youtube' | 'music'
 export type SettingsSection =
-  'download' | 'notifications' | 'theme' | 'vault' | 'language' | 'about'
+  | 'download'
+  | 'notifications'
+  | 'theme'
+  | 'vault'
+  | 'language'
+  | 'about'
+  | 'download-engine'
 
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   'download',
@@ -54,5 +62,9 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   'theme',
   'vault',
   'language',
-  'about'
+  'about',
+  'download-engine'
 ]
+
+// Import from download module (avoids circular dependency)
+export type { DownloadJob, DownloadMetadata, DownloadSelection, QueueConfig } from './download'

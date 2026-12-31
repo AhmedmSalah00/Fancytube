@@ -7,7 +7,18 @@ import type {
   ViewBounds
 } from './browse'
 import type { SearchResponse } from './providers/types'
-import type { AppInfo, AppSettings, BootstrapData, UpdateCheckResult } from './types'
+import type {
+  AppInfo,
+  AppSettings,
+  BootstrapData,
+  DownloadJob,
+  DownloadMetadata,
+  DownloadProgressEvent,
+  DownloadSelection,
+  QueueConfig,
+  UpdateCheckResult
+} from './types'
+import type { DownloadCompleteEvent, DownloadErrorEvent } from './download'
 
 export interface FancytubeWindowApi {
   minimize: () => Promise<void>
@@ -30,6 +41,22 @@ export interface FancytubeBrowserApi {
   onDownloadRequest: (callback: (request: DownloadRequest) => void) => () => void
 }
 
+export interface FancytubeDownloadApi {
+  start: (metadata: DownloadMetadata, selection: DownloadSelection) => Promise<string>
+  pause: (jobId: string) => Promise<void>
+  resume: (jobId: string) => Promise<void>
+  cancel: (jobId: string) => Promise<void>
+  retry: (jobId: string) => Promise<void>
+  remove: (jobId: string, deleteFile: boolean) => Promise<void>
+  getQueueConfig: () => Promise<QueueConfig>
+  updateQueueConfig: (config: Partial<QueueConfig>) => Promise<QueueConfig>
+  onProgress: (callback: (event: DownloadProgressEvent) => void) => () => void
+  onCompleted: (callback: (event: DownloadCompleteEvent) => void) => () => void
+  onError: (callback: (event: DownloadErrorEvent) => void) => () => void
+  loadHistory: () => Promise<{ inProgress: DownloadJob[]; completed: DownloadJob[] }>
+  clearHistory: () => Promise<void>
+}
+
 export interface FancytubeApi {
   getBootstrap: () => Promise<BootstrapData>
   getAppInfo: () => Promise<AppInfo>
@@ -42,4 +69,5 @@ export interface FancytubeApi {
   searchMedia: (query: string, scope: NativeScope) => Promise<SearchResponse>
   browser: FancytubeBrowserApi
   window: FancytubeWindowApi
+  download: FancytubeDownloadApi
 }

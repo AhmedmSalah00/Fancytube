@@ -10,6 +10,11 @@ import type {
 } from '@shared/browse'
 import { IPC } from '@shared/ipc'
 import type { AppSettings } from '@shared/types'
+import type {
+  DownloadCompleteEvent,
+  DownloadErrorEvent,
+  DownloadProgressEvent
+} from '@shared/download'
 
 function subscribe<T>(channel: string, callback: (payload: T) => void): () => void {
   const listener = (_event: IpcRendererEvent, payload: unknown): void => {
@@ -61,6 +66,24 @@ const api: FancytubeApi = {
         ipcRenderer.removeListener(IPC.windowMaximizedChanged, listener)
       }
     }
+  },
+  download: {
+    start: (metadata, selection) => ipcRenderer.invoke(IPC.downloadStart, metadata, selection),
+    pause: (jobId) => ipcRenderer.invoke(IPC.downloadPause, jobId),
+    resume: (jobId) => ipcRenderer.invoke(IPC.downloadResume, jobId),
+    cancel: (jobId) => ipcRenderer.invoke(IPC.downloadCancel, jobId),
+    retry: (jobId) => ipcRenderer.invoke(IPC.downloadRetry, jobId),
+    remove: (jobId, deleteFile) => ipcRenderer.invoke(IPC.downloadRemove, jobId, deleteFile),
+    getQueueConfig: () => ipcRenderer.invoke(IPC.downloadStart, 'config'),
+    updateQueueConfig: (config) => ipcRenderer.invoke(IPC.downloadStart, 'updateConfig', config),
+    loadHistory: () => ipcRenderer.invoke(IPC.downloadHistory),
+    clearHistory: () => ipcRenderer.invoke(IPC.downloadClearHistory),
+    onProgress: (callback: (event: DownloadProgressEvent) => void) =>
+      subscribe(IPC.downloadProgress, callback),
+    onCompleted: (callback: (event: DownloadCompleteEvent) => void) =>
+      subscribe(IPC.downloadCompleted, callback),
+    onError: (callback: (event: DownloadErrorEvent) => void) =>
+      subscribe(IPC.downloadError, callback)
   }
 }
 

@@ -24,7 +24,20 @@ export const IPC = {
   browserStop: 'browser:stop',
   browserStateChanged: 'browser:state-changed',
   browserDownloadRequest: 'browser:download-request',
-  embeddedDownloadClick: 'embedded:download-click'
+  embeddedDownloadClick: 'embedded:download-click',
+
+  // Download engine
+  downloadStart: 'download:start',
+  downloadPause: 'download:pause',
+  downloadResume: 'download:resume',
+  downloadCancel: 'download:cancel',
+  downloadRetry: 'download:retry',
+  downloadRemove: 'download:remove',
+  downloadClearHistory: 'download:clear-history',
+  downloadProgress: 'download:progress',
+  downloadCompleted: 'download:completed',
+  downloadError: 'download:error',
+  downloadHistory: 'download:history'
 } as const
 
 export const REPOSITORY_URL = 'https://github.com/AhmedmSalah00/Fancytube'
