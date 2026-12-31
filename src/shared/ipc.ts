@@ -37,7 +37,16 @@ export const IPC = {
   downloadProgress: 'download:progress',
   downloadCompleted: 'download:completed',
   downloadError: 'download:error',
-  downloadHistory: 'download:history'
+  downloadHistory: 'download:history',
+
+  // Player
+  playerPlay: 'player:play',
+  playerPause: 'player:pause',
+  playerStop: 'player:stop',
+  playerSeek: 'player:seek',
+  playerSetVolume: 'player:volume',
+  playerSetRate: 'player:rate',
+  playerLoad: 'player:load'
 } as const
 
 export const REPOSITORY_URL = 'https://github.com/AhmedmSalah00/Fancytube'

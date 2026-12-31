@@ -54,7 +54,6 @@ export type SettingsSection =
   | 'vault'
   | 'language'
   | 'about'
-  | 'download-engine'
 
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   'download',
@@ -62,8 +61,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   'theme',
   'vault',
   'language',
-  'about',
-  'download-engine'
+  'about'
 ]
 
 // Import from download module (avoids circular dependency)
