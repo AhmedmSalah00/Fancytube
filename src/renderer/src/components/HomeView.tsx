@@ -16,7 +16,7 @@ const TABS: ReadonlyArray<{ id: HomeTab; labelKey: string }> = [
   { id: 'youtube', labelKey: 'tabs.youtube' },
   { id: 'music', labelKey: 'tabs.music' },
   { id: 'player', labelKey: 'tabs.player' }
-]]
+]
 
 const SITE_LABEL_KEYS: Record<EmbeddedKey, string> = {
   youtube: 'browser.site.youtube',
