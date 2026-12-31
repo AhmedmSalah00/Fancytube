@@ -1,7 +1,25 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { FancytubeApi } from '@shared/api'
+import type {
+  BrowserPresentRequest,
+  DownloadRequest,
+  EmbeddedKey,
+  EmbeddedState,
+  NativeScope,
+  ViewBounds
+} from '@shared/browse'
 import { IPC } from '@shared/ipc'
 import type { AppSettings } from '@shared/types'
+
+function subscribe<T>(channel: string, callback: (payload: T) => void): () => void {
+  const listener = (_event: IpcRendererEvent, payload: unknown): void => {
+    callback(payload as T)
+  }
+  ipcRenderer.on(channel, listener)
+  return () => {
+    ipcRenderer.removeListener(channel, listener)
+  }
+}
 
 const api: FancytubeApi = {
   getBootstrap: () => ipcRenderer.invoke(IPC.appBootstrap),
@@ -12,6 +30,23 @@ const api: FancytubeApi = {
   resetSettings: () => ipcRenderer.invoke(IPC.settingsReset),
   chooseDownloadFolder: () => ipcRenderer.invoke(IPC.dialogChooseDownloadFolder),
   checkForUpdates: () => ipcRenderer.invoke(IPC.updatesCheck),
+  searchMedia: (query: string, scope: NativeScope) =>
+    ipcRenderer.invoke(IPC.searchMedia, query, scope),
+  browser: {
+    present: (request: BrowserPresentRequest) => ipcRenderer.invoke(IPC.browserPresent, request),
+    hide: (key: EmbeddedKey) => ipcRenderer.invoke(IPC.browserHide, key),
+    setBounds: (key: EmbeddedKey, bounds: ViewBounds) =>
+      ipcRenderer.invoke(IPC.browserSetBounds, key, bounds),
+    navigate: (key: EmbeddedKey, url: string) => ipcRenderer.invoke(IPC.browserNavigate, key, url),
+    goBack: (key: EmbeddedKey) => ipcRenderer.invoke(IPC.browserGoBack, key),
+    goForward: (key: EmbeddedKey) => ipcRenderer.invoke(IPC.browserGoForward, key),
+    reload: (key: EmbeddedKey) => ipcRenderer.invoke(IPC.browserReload, key),
+    stop: (key: EmbeddedKey) => ipcRenderer.invoke(IPC.browserStop, key),
+    onState: (callback: (state: EmbeddedState) => void) =>
+      subscribe(IPC.browserStateChanged, callback),
+    onDownloadRequest: (callback: (request: DownloadRequest) => void) =>
+      subscribe(IPC.browserDownloadRequest, callback)
+  },
   window: {
     minimize: () => ipcRenderer.invoke(IPC.windowMinimize),
     toggleMaximize: () => ipcRenderer.invoke(IPC.windowToggleMaximize),

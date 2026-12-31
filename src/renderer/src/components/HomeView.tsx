@@ -1,16 +1,31 @@
-import { useEffect, useRef, useState, type FormEvent, type JSX } from 'react'
+import { useCallback, useEffect, useState, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Clapperboard, Music2, Search, X } from 'lucide-react'
-import { classifySearchInput } from '@shared/search'
+import { isWebProvider, providerSearchUrl, type EmbeddedKey } from '@shared/browse'
+import type { MediaCard } from '@shared/providers/types'
 import type { HomeTab } from '@shared/types'
 import { useAppStore } from '@renderer/store/appStore'
 import { Brand } from './Brand'
+import { EmbeddedFrame } from './EmbeddedFrame'
+import { ScopeTabs } from './ScopeTabs'
+import { SearchForm, type SubmittedSearch } from './SearchForm'
+import { SearchResults } from './SearchResults'
+import { WebBrowserPane } from './WebBrowserPane'
 
 const TABS: ReadonlyArray<{ id: HomeTab; labelKey: string }> = [
   { id: 'search', labelKey: 'tabs.search' },
   { id: 'youtube', labelKey: 'tabs.youtube' },
   { id: 'music', labelKey: 'tabs.music' }
 ]
+
+const SITE_LABEL_KEYS: Record<EmbeddedKey, string> = {
+  youtube: 'browser.site.youtube',
+  music: 'browser.site.music',
+  google: 'browser.site.google',
+  tiktok: 'browser.site.tiktok',
+  facebook: 'browser.site.facebook',
+  instagram: 'browser.site.instagram',
+  web: 'browser.site.web'
+}
 
 interface ToastState {
   id: number
@@ -19,20 +34,26 @@ interface ToastState {
 
 export function HomeView(): JSX.Element {
   const { t } = useTranslation()
+
   const tab = useAppStore((state) => state.homeTab)
   const setHomeTab = useAppStore((state) => state.setHomeTab)
+  const searchQuery = useAppStore((state) => state.searchQuery)
+  const searchScope = useAppStore((state) => state.searchScope)
+  const searchStatus = useAppStore((state) => state.searchStatus)
+  const browserTarget = useAppStore((state) => state.browserTarget)
+  const setSearchScope = useAppStore((state) => state.setSearchScope)
+  const submitQuery = useAppStore((state) => state.submitQuery)
+  const submitToProvider = useAppStore((state) => state.submitToProvider)
+  const openInBrowser = useAppStore((state) => state.openInBrowser)
+  const leaveBrowser = useAppStore((state) => state.leaveBrowser)
+  const setEmbeddedState = useAppStore((state) => state.setEmbeddedState)
+  const setPendingDownload = useAppStore((state) => state.setPendingDownload)
 
-  const [query, setQuery] = useState('')
-  const [emptyHint, setEmptyHint] = useState(false)
-  const [shaking, setShaking] = useState(false)
   const [toast, setToast] = useState<ToastState | null>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
-    if (!shaking) return
-    const timer = window.setTimeout(() => setShaking(false), 460)
-    return () => window.clearTimeout(timer)
-  }, [shaking])
+  const notify = useCallback((message: string): void => {
+    setToast({ id: Date.now(), message })
+  }, [])
 
   useEffect(() => {
     if (!toast) return
@@ -40,36 +61,56 @@ export function HomeView(): JSX.Element {
     return () => window.clearTimeout(timer)
   }, [toast])
 
+  // Native view events and download-button clicks arrive on the main bridge.
+  useEffect(() => {
+    const browser = window.fancytube.browser
+    const offState = browser.onState((state) => setEmbeddedState(state))
+    const offDownload = browser.onDownloadRequest((request) => {
+      setPendingDownload(request)
+      notify(t('home.downloadNext'))
+    })
+    return () => {
+      offState()
+      offDownload()
+    }
+  }, [notify, setEmbeddedState, setPendingDownload, t])
+
   const selectTab = (nextTab: HomeTab): void => {
-    setHomeTab(nextTab)
+    if (nextTab === 'search' && tab === 'search') {
+      // Re-clicking the active Search tab leaves the built-in browser and
+      // returns to native search results.
+      leaveBrowser()
+    } else if (nextTab !== tab) {
+      setHomeTab(nextTab)
+    }
     setToast(null)
-    setShaking(false)
   }
 
-  const notification = (message: string): void => {
-    setToast({ id: Date.now(), message })
-  }
-
-  const submitSearch = (event: FormEvent<HTMLFormElement>): void => {
-    event.preventDefault()
-    const parsed = classifySearchInput(query)
-
-    if (parsed.kind === 'empty') {
-      setEmptyHint(true)
-      setShaking(true)
-      inputRef.current?.focus()
+  const handleSearch = (parsed: SubmittedSearch): void => {
+    if (parsed.kind === 'url') {
+      openInBrowser(parsed.url)
       return
     }
-
-    setEmptyHint(false)
-    notification(parsed.kind === 'url' ? t('home.browserNext') : t('home.searchNext'))
+    if (isWebProvider(searchScope)) {
+      submitToProvider(parsed.query)
+      return
+    }
+    submitQuery(parsed.query)
   }
 
-  const clearSearch = (): void => {
-    setQuery('')
-    setEmptyHint(false)
-    inputRef.current?.focus()
+  const queueDownload = (card: MediaCard): void => {
+    let source = 'unknown'
+    try {
+      source = new URL(card.url).hostname.replace(/^www\./, '')
+    } catch {
+      // Keep the fallback source name.
+    }
+    setPendingDownload({ url: card.url, title: card.title, source, pageUrl: card.url })
+    notify(t('home.downloadNext'))
   }
+
+  const isIdle =
+    tab === 'search' && searchStatus === 'idle' && !browserTarget && !isWebProvider(searchScope)
 
   return (
     <div className="home-view">
@@ -100,83 +141,47 @@ export function HomeView(): JSX.Element {
         aria-labelledby={`home-tab-${tab}`}
       >
         {tab === 'search' ? (
-          <section className="search-stage" aria-label={t('tabs.search')}>
-            <div className="search-stage__glow search-stage__glow--one" aria-hidden="true" />
-            <div className="search-stage__glow search-stage__glow--two" aria-hidden="true" />
+          isIdle ? (
+            <section className="search-stage" aria-label={t('tabs.search')}>
+              <div className="search-stage__glow search-stage__glow--one" aria-hidden="true" />
+              <div className="search-stage__glow search-stage__glow--two" aria-hidden="true" />
 
-            <div className="search-stage__inner">
-              <Brand size="hero" className="search-stage__brand" />
+              <div className="search-stage__inner">
+                <Brand size="hero" className="search-stage__brand" />
+                <SearchForm variant="hero" onSubmit={handleSearch} />
+              </div>
+            </section>
+          ) : (
+            <section className="search-pane" aria-label={t('tabs.search')}>
+              <div className="search-pane__top">
+                <SearchForm variant="compact" onSubmit={handleSearch} />
+                <ScopeTabs scope={searchScope} onChange={setSearchScope} />
+              </div>
 
-              <form
-                className={`search-bar ${emptyHint ? 'search-bar--invalid' : ''} ${
-                  shaking ? 'search-bar--shake' : ''
-                }`}
-                role="search"
-                onSubmit={submitSearch}
-                noValidate
-              >
-                <Search className="search-bar__leading" size={22} aria-hidden="true" />
-                <input
-                  ref={inputRef}
-                  className="search-bar__input"
-                  type="text"
-                  inputMode="search"
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value)
-                    if (emptyHint && event.target.value.trim().length > 0) setEmptyHint(false)
-                  }}
-                  placeholder={emptyHint ? t('home.emptyHint') : t('home.searchPlaceholder')}
-                  aria-label={t('home.searchAria')}
-                  aria-invalid={emptyHint || undefined}
-                />
-                {query.length > 0 ? (
-                  <button
-                    type="button"
-                    className="search-bar__clear"
-                    onClick={clearSearch}
-                    aria-label={t('home.clearAria')}
-                  >
-                    <X size={18} aria-hidden="true" />
-                  </button>
-                ) : null}
-                <button
-                  type="submit"
-                  className="search-bar__submit"
-                  aria-label={t('home.submitAria')}
-                >
-                  <Search size={23} strokeWidth={2.8} aria-hidden="true" />
-                </button>
-              </form>
-
-              {emptyHint ? (
-                <span className="sr-only" role="alert">
-                  {t('home.emptyHint')}
-                </span>
-              ) : null}
-            </div>
-          </section>
+              <div className="search-pane__body">
+                {browserTarget ? (
+                  <WebBrowserPane
+                    viewKey="web"
+                    url={browserTarget.url}
+                    nonce={browserTarget.nonce}
+                    label={t(SITE_LABEL_KEYS.web)}
+                    backToResults
+                  />
+                ) : isWebProvider(searchScope) ? (
+                  <WebBrowserPane
+                    key={searchScope}
+                    viewKey={searchScope}
+                    url={searchQuery ? providerSearchUrl(searchScope, searchQuery) : undefined}
+                    label={t(SITE_LABEL_KEYS[searchScope])}
+                  />
+                ) : (
+                  <SearchResults onDownload={queueDownload} />
+                )}
+              </div>
+            </section>
+          )
         ) : (
-          <section
-            className="site-placeholder"
-            aria-label={tab === 'youtube' ? t('tabs.youtube') : t('tabs.music')}
-          >
-            <div
-              className={`site-placeholder__icon site-placeholder__icon--${tab}`}
-              aria-hidden="true"
-            >
-              {tab === 'youtube' ? <Clapperboard size={36} /> : <Music2 size={36} />}
-            </div>
-            <span className="pill pill--amber">{t('home.comingNext')}</span>
-            <h1 className="site-placeholder__title">
-              {tab === 'youtube' ? t('tabs.youtube') : t('tabs.music')}
-            </h1>
-            <p className="site-placeholder__body">
-              {tab === 'youtube' ? t('home.youtubeBody') : t('home.musicBody')}
-            </p>
-          </section>
+          <EmbeddedFrame key={tab} viewKey={tab} label={t(SITE_LABEL_KEYS[tab])} />
         )}
       </div>
 

@@ -12,7 +12,19 @@ export const IPC = {
   windowToggleMaximize: 'window:toggle-maximize',
   windowClose: 'window:close',
   windowIsMaximized: 'window:is-maximized',
-  windowMaximizedChanged: 'window:maximized-changed'
+  windowMaximizedChanged: 'window:maximized-changed',
+  searchMedia: 'search:media',
+  browserPresent: 'browser:present',
+  browserHide: 'browser:hide',
+  browserSetBounds: 'browser:set-bounds',
+  browserNavigate: 'browser:navigate',
+  browserGoBack: 'browser:go-back',
+  browserGoForward: 'browser:go-forward',
+  browserReload: 'browser:reload',
+  browserStop: 'browser:stop',
+  browserStateChanged: 'browser:state-changed',
+  browserDownloadRequest: 'browser:download-request',
+  embeddedDownloadClick: 'embedded:download-click'
 } as const
 
 export const REPOSITORY_URL = 'https://github.com/AhmedmSalah00/Fancytube'

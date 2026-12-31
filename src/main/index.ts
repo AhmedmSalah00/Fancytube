@@ -1,7 +1,24 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  shell,
+  type IpcMainInvokeEvent,
+  type WebContents
+} from 'electron'
+import {
+  buildChromeUserAgent,
+  isEmbeddedKey,
+  isHttpUrl,
+  isValidBounds,
+  isValidPresentRequest
+} from '@shared/browse'
 import { IPC, REPOSITORY_URL } from '@shared/ipc'
 import type { AppInfo, BootstrapData, UpdateCheckResult } from '@shared/types'
+import { EmbeddedBrowser } from './embedded-browser'
+import { SearchService } from './search-service'
 import { AppStateStore } from './state-store'
 import { checkForUpdates } from './updater'
 
@@ -18,12 +35,52 @@ if (!gotSingleInstanceLock) {
 let mainWindow: BrowserWindow | null = null
 let stateStore: AppStateStore | null = null
 let ipcRegistered = false
+let searchService: SearchService | null = null
+let embeddedBrowser: EmbeddedBrowser | null = null
 
 function getStore(): AppStateStore {
   if (!stateStore) {
     throw new Error('State store is not initialised yet.')
   }
   return stateStore
+}
+
+function isMainRendererSender(event: { sender: WebContents }): boolean {
+  return Boolean(mainWindow && !mainWindow.isDestroyed() && event.sender === mainWindow.webContents)
+}
+
+function getSearchService(): SearchService {
+  if (!searchService) {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      throw new Error('Main window is not ready.')
+    }
+    searchService = new SearchService({
+      session: mainWindow.webContents.session,
+      userAgent: buildChromeUserAgent(process.versions.chrome)
+    })
+  }
+  return searchService
+}
+
+function getEmbeddedBrowser(): EmbeddedBrowser | null {
+  if (embeddedBrowser) return embeddedBrowser
+  if (!mainWindow || mainWindow.isDestroyed()) return null
+  embeddedBrowser = new EmbeddedBrowser({
+    window: mainWindow,
+    preloadPath: join(__dirname, '../preload/embedded.js'),
+    userAgent: buildChromeUserAgent(process.versions.chrome),
+    onState: (state) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send(IPC.browserStateChanged, state)
+      }
+    },
+    onDownloadRequest: (request) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send(IPC.browserDownloadRequest, request)
+      }
+    }
+  })
+  return embeddedBrowser
 }
 
 function getRendererUrl(): string | undefined {
@@ -134,6 +191,63 @@ function registerIpcHandlers(): void {
   ipcMain.handle(IPC.windowIsMaximized, (event): boolean => {
     return windowFromEvent(event)?.isMaximized() ?? false
   })
+
+  ipcMain.handle(IPC.searchMedia, (event, rawQuery: unknown, rawScope: unknown) => {
+    if (!isMainRendererSender(event)) {
+      throw new Error('Search requests are only accepted from the Fancytube window.')
+    }
+    return getSearchService().search(rawQuery, rawScope)
+  })
+
+  ipcMain.handle(IPC.browserPresent, (event, payload: unknown): boolean => {
+    if (!isMainRendererSender(event) || !isValidPresentRequest(payload)) return false
+    return getEmbeddedBrowser()?.present(payload) ?? false
+  })
+
+  ipcMain.handle(IPC.browserHide, (event, rawKey: unknown): void => {
+    if (!isMainRendererSender(event) || !isEmbeddedKey(rawKey)) return
+    embeddedBrowser?.hide(rawKey)
+  })
+
+  ipcMain.handle(IPC.browserSetBounds, (event, rawKey: unknown, rawBounds: unknown): void => {
+    if (!isMainRendererSender(event) || !isEmbeddedKey(rawKey) || !isValidBounds(rawBounds)) {
+      return
+    }
+    embeddedBrowser?.setBounds(rawKey, rawBounds)
+  })
+
+  ipcMain.handle(IPC.browserNavigate, (event, rawKey: unknown, rawUrl: unknown): boolean => {
+    if (!isMainRendererSender(event) || !isEmbeddedKey(rawKey) || !isHttpUrl(rawUrl)) {
+      return false
+    }
+    return getEmbeddedBrowser()?.navigate(rawKey, rawUrl) ?? false
+  })
+
+  ipcMain.handle(IPC.browserGoBack, (event, rawKey: unknown): void => {
+    if (!isMainRendererSender(event) || !isEmbeddedKey(rawKey)) return
+    embeddedBrowser?.goBack(rawKey)
+  })
+
+  ipcMain.handle(IPC.browserGoForward, (event, rawKey: unknown): void => {
+    if (!isMainRendererSender(event) || !isEmbeddedKey(rawKey)) return
+    embeddedBrowser?.goForward(rawKey)
+  })
+
+  ipcMain.handle(IPC.browserReload, (event, rawKey: unknown): void => {
+    if (!isMainRendererSender(event) || !isEmbeddedKey(rawKey)) return
+    embeddedBrowser?.reload(rawKey)
+  })
+
+  ipcMain.handle(IPC.browserStop, (event, rawKey: unknown): void => {
+    if (!isMainRendererSender(event) || !isEmbeddedKey(rawKey)) return
+    embeddedBrowser?.stop(rawKey)
+  })
+
+  // Sent by the dedicated embedded preload. The manager checks that the sender
+  // is one of its own WebContentsViews and re-validates the payload.
+  ipcMain.on(IPC.embeddedDownloadClick, (event, payload: unknown) => {
+    embeddedBrowser?.handleDownloadClick(event.sender.id, payload)
+  })
 }
 
 function createWindow(): void {
@@ -165,7 +279,12 @@ function createWindow(): void {
   window.on('maximize', () => sendMaximizedState(window))
   window.on('unmaximize', () => sendMaximizedState(window))
   window.on('closed', () => {
-    if (mainWindow === window) mainWindow = null
+    if (mainWindow === window) {
+      mainWindow = null
+      embeddedBrowser?.destroy()
+      embeddedBrowser = null
+      searchService = null
+    }
   })
 
   window.webContents.setWindowOpenHandler(({ url }) => {
