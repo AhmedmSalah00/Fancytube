@@ -13,6 +13,7 @@ import { DownloadsPage } from '@renderer/pages/DownloadsPage'
 import { PlayPage } from '@renderer/pages/PlayPage'
 import { PluginsPage } from '@renderer/pages/PluginsPage'
 import { SettingsPage } from '@renderer/pages/SettingsPage'
+import { PlayerPage } from '@renderer/pages/PlayerPage'
 import { useAppStore } from '@renderer/store/appStore'
 
 function Splash(): JSX.Element {
@@ -47,6 +48,8 @@ function MainArea(): JSX.Element {
   switch (route) {
     case 'play':
       return <PlayPage />
+    case 'player':
+      return <PlayerPage />
     case 'downloads':
       return <DownloadsPage />
     case 'plugins':

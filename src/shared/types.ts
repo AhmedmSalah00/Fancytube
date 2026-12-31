@@ -45,7 +45,7 @@ export interface UpdateCheckResult {
 
 export type { DownloadProgressEvent } from './download'
 
-export type Route = 'home' | 'play' | 'downloads' | 'plugins' | 'settings'
+export type Route = 'home' | 'play' | 'downloads' | 'plugins' | 'settings' | 'player'
 export type HomeTab = 'search' | 'youtube' | 'music'
 export type SettingsSection =
   | 'download'
