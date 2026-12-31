@@ -1,0 +1,42 @@
+appId: com.ahmedmsalah.fancytube
+productName: Fancytube
+copyright: Copyright © 2026 Ahmed Mohamed Salah
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - out/**/*
+  - package.json
+
+extraResources:
+  - from: resources/icons
+    to: icons
+
+asar: true
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  executableName: Fancytube
+  artifactName: Fancytube-Setup-${version}-x64.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Fancytube
+  uninstallDisplayName: Fancytube
+  deleteAppDataOnUninstall: false
+
+publish:
+  provider: github
+  owner: AhmedmSalah00
+  repo: Fancytube
+  releaseType: release

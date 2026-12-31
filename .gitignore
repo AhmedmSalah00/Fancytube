@@ -1,0 +1,25 @@
+node_modules/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Local runtime tools and secrets – downloaded by scripts/fetch-tools or copied locally
+resources/tools/bin/
+!.gitkeep
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+.env
+.env.*
+!.env.example
+*.local
+
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json

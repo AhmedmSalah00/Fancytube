@@ -1,0 +1,517 @@
+/* --------------------------------------------------------------------------
+   Reset, typography, shared primitives
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  background: var(--bg-root);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg-root);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  cursor: default;
+}
+
+html[lang='ar'] body {
+  font-family: var(--font-arabic);
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+img,
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--accent);
+}
+
+input,
+textarea,
+[contenteditable='true'] {
+  user-select: text;
+  cursor: text;
+}
+
+select {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--text-primary);
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--scrollbar-thumb);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Arabic script should not inherit the tight negative tracking used for Latin. */
+html[lang='ar']
+  :where(
+    h1,
+    h2,
+    h3,
+    p,
+    .welcome__type,
+    .welcome__intro-line,
+    .top-tab,
+    .search-bar__input,
+    .page-header h1,
+    .site-placeholder__title,
+    .empty-state h2,
+    .settings-page h1,
+    .settings-section__header h2,
+    .settings-nav__item,
+    .toggle-row__copy h3,
+    .radio-option__label,
+    .about-app__copy h3,
+    .field-label,
+    .btn,
+    .pill,
+    .nav-item__label,
+    .page-tab,
+    .vault-tab,
+    .split-nav__item,
+    .theme-menu__option
+  ) {
+  letter-spacing: 0;
+}
+
+/* ------------------------------- Utilities -------------------------------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.rtl-flip {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+html[dir='rtl'] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+.spin {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --------------------------------- Brand ---------------------------------- */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.06em;
+  direction: ltr;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.brand__fancy {
+  padding-inline-end: 0.04em;
+  color: var(--accent);
+  font-family: var(--font-brand);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand__icon {
+  width: 1.3em;
+  height: 1.3em;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.28));
+  pointer-events: none;
+}
+
+.brand__tube {
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.brand--sm {
+  font-size: 23px;
+}
+
+.brand--md {
+  font-size: 30px;
+}
+
+.brand--lg {
+  font-size: 46px;
+}
+
+.brand--hero {
+  font-size: clamp(58px, 7.4vw, 96px);
+}
+
+.brand--hero .brand__fancy {
+  padding-inline-end: 0.05em;
+}
+
+.brand--hero .brand__icon {
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.34));
+}
+
+.brand--hero .brand__tube {
+  letter-spacing: -0.05em;
+}
+
+/* --------------------------------- Pills ---------------------------------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pill--amber {
+  border-color: var(--amber-border);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+/* --------------------------------- Buttons -------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-base) var(--ease-out),
+    color var(--duration-fast) ease,
+    opacity var(--duration-fast) ease;
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+}
+
+.btn--accent {
+  background: var(--accent);
+  box-shadow: 0 8px 20px rgba(255, 68, 88, 0.26);
+  color: var(--accent-contrast);
+}
+
+.btn--accent:not(:disabled):hover {
+  transform: translateY(-1px);
+  background: var(--accent-strong);
+  box-shadow: 0 12px 26px rgba(255, 68, 88, 0.32);
+}
+
+.btn--soft {
+  border-color: var(--border-strong);
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+
+.btn--soft:not(:disabled):hover {
+  border-color: var(--border-accent);
+  background: var(--surface-hover);
+}
+
+.btn--ghost {
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn--ghost:not(:disabled):hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+
+/* --------------------------------- Inputs --------------------------------- */
+
+.text-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  transition:
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-base) var(--ease-out),
+    background-color var(--duration-fast) ease;
+}
+
+.text-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.text-input:hover:not(:disabled) {
+  border-color: var(--text-tertiary);
+}
+
+.text-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.text-input:disabled {
+  opacity: 0.55;
+}
+
+.compact-input {
+  flex: 0 0 auto;
+  width: 108px;
+  height: 42px;
+  padding: 0 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.select-input {
+  height: 44px;
+  padding-block: 0;
+  padding-inline: 14px 38px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  outline: none;
+  background-color: var(--surface-1);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b94a8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  appearance: none;
+  -webkit-appearance: none;
+  transition:
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+html[dir='rtl'] .select-input {
+  background-position: left 12px center;
+}
+
+.select-input:hover:not(:disabled) {
+  border-color: var(--text-tertiary);
+}
+
+.select-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.select-input option {
+  background: var(--surface-1);
+  color: var(--text-primary);
+}
+
+.compact-select {
+  flex: 0 0 auto;
+  width: 196px;
+  height: 42px;
+}
+
+/* ----------------------------- Switch control ----------------------------- */
+
+.switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-3);
+  transition:
+    background-color var(--duration-base) ease,
+    border-color var(--duration-base) ease,
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+.switch:hover:not(:disabled) {
+  border-color: var(--text-tertiary);
+}
+
+.switch__thumb {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--switch-thumb-off);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+  transform: translateY(-50%);
+  transition:
+    inset-inline-start var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) ease,
+    box-shadow var(--duration-base) ease;
+}
+
+.switch--on {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: var(--switch-glow);
+}
+
+.switch--on:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+}
+
+.switch--on .switch__thumb {
+  inset-inline-start: calc(100% - 22px);
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.switch:disabled {
+  opacity: 0.5;
+}
+
+/* ------------------------------ Reduced motion ---------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

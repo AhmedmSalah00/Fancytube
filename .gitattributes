@@ -1,0 +1,6 @@
+# Keep text files LF on every platform so Prettier (endOfLine: "lf") and CI agree.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.woff2 binary
